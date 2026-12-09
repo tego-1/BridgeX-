@@ -12,9 +12,11 @@ struct ContentView: View {
     @State private var settingsMessage = "Not sent to tweak yet"
     @State private var isSavingSettings = false
     @State private var settingsLoaded = false
+    @State private var carPlayDisplayPresent = false
+    @State private var carPlayStatusAvailable = false
 
     private func refreshSettingsPreference(statusMessage: String) {
-        BridgeXStatusClient.shared().loadVerboseDiagnosticsEnabled { enabled, available in
+        BridgeXStatusClient.sharedClient().loadVerboseDiagnosticsEnabledWithCompletion { enabled, available in
             DispatchQueue.main.async {
                 if available {
                     verboseDiagnosticsEnabled = enabled
@@ -30,7 +32,7 @@ struct ContentView: View {
     private func checkConnection() {
         isChecking = true
 
-        BridgeXStatusClient.shared().checkStatus { connected in
+        BridgeXStatusClient.shared().checkStatusWithCompletion { connected in
             DispatchQueue.main.async {
                 isConnected = connected
                 isChecking = false
@@ -243,7 +245,7 @@ struct ContentView: View {
         }
         .onAppear {
             checkConnection()
-            BridgeXStatusClient.shared().observeVerboseDiagnosticsChanges { enabled, available in
+            BridgeXStatusClient.shared().observeVerboseDiagnosticsChangesWithHandler { enabled, available in
                 DispatchQueue.main.async {
                     if available {
                         verboseDiagnosticsEnabled = enabled
@@ -253,6 +255,12 @@ struct ContentView: View {
                 }
             }
             refreshSettingsPreference(statusMessage: "Loaded saved preference from SpringBoard.")
+            BridgeXStatusClient.sharedClient().observeCarPlayDisplayChangesWithHandler { present, available in
+                DispatchQueue.main.async {
+                    carPlayDisplayPresent = present
+                    carPlayStatusAvailable = available
+                }
+            }
         }
         .onChange(of: scenePhase) { phase in
             if phase == .active {

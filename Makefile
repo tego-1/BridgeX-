@@ -8,7 +8,7 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME := BridgeX
 
-BridgeX_FILES := Tweak.m BridgeXDiagnostics.m BridgeXIPC.m BridgeXSettingsIPC.m
+BridgeX_FILES := Tweak.m BridgeXCompatibility.m BridgeXDiagnostics.m BridgeXIPC.m BridgeXSettingsIPC.m
 
 BridgeX_CFLAGS := -fobjc-arc -Wall -Wextra
 

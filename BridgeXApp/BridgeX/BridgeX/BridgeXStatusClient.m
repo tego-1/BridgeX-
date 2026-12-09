@@ -15,6 +15,7 @@ static const char * const kBridgeXSettingsAcknowledged = "com.tego.bridgex.setti
 static const char * const kBridgeXSettingsReadRequest = "com.tego.bridgex.settings.read";
 static const char * const kBridgeXSettingsReadResponse = "com.tego.bridgex.settings.read.response";
 static const char * const kBridgeXSettingsDidChange = "com.tego.bridgex.settings.didChange";
+static const char * const kBridgeXCarPlayDisplayStatus = "com.tego.bridgex.carplay.display.status";
 
 @interface BridgeXStatusClient ()
 @property (nonatomic, assign) int requestToken;
@@ -24,6 +25,7 @@ static const char * const kBridgeXSettingsDidChange = "com.tego.bridgex.settings
 @property (nonatomic, assign) int settingsReadToken;
 @property (nonatomic, assign) int settingsReadResponseToken;
 @property (nonatomic, assign) int settingsChangedToken;
+@property (nonatomic, assign) int carPlayDisplayToken;
 @property (nonatomic, assign) uint64_t activeNonce;
 @property (nonatomic, assign) uint64_t activeSettingsRequestID;
 @property (nonatomic, assign) uint64_t activeSettingsReadID;
@@ -33,6 +35,7 @@ static const char * const kBridgeXSettingsDidChange = "com.tego.bridgex.settings
 @property (nonatomic, copy) void (^settingsCompletion)(BOOL saved);
 @property (nonatomic, copy) void (^settingsReadCompletion)(BOOL enabled, BOOL available);
 @property (nonatomic, copy) void (^settingsChangedHandler)(BOOL enabled, BOOL available);
+@property (nonatomic, copy) void (^carPlayDisplayChangedHandler)(BOOL present, BOOL available);
 - (void)refreshSettingsAfterChangeNotification;
 - (void)finishSettingsRead:(BOOL)enabled available:(BOOL)available requestID:(uint64_t)requestID;
 @end
@@ -52,6 +55,7 @@ static const char * const kBridgeXSettingsDidChange = "com.tego.bridgex.settings
         _requestToken = _responseToken = _settingsToken = _settingsAckToken = -1;
         _settingsReadToken = _settingsReadResponseToken = -1;
         _settingsChangedToken = -1;
+        _carPlayDisplayToken = -1;
 
         uint32_t result = notify_register_check(kBridgeXStatusRequest, &_requestToken);
         if (result != NOTIFY_STATUS_OK) _requestToken = -1;

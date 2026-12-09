@@ -38,6 +38,36 @@ static const char * const kBridgeXCarPlayDisplayStatus = "com.tego.bridgex.carpl
 @property (nonatomic, copy) void (^carPlayDisplayChangedHandler)(BOOL present, BOOL available);
 - (void)refreshSettingsAfterChangeNotification;
 - (void)finishSettingsRead:(BOOL)enabled available:(BOOL)available requestID:(uint64_t)requestID;
+
+- (void)observeCarPlayDisplayChangesWithHandler:(void (^)(BOOL, BOOL))handler {
+    self.carPlayDisplayChangedHandler = handler;
+
+    if (self.carPlayDisplayToken >= 0) {
+        uint64_t state = 0;
+        BOOL available = (notify_get_state(self.carPlayDisplayToken, &state) == NOTIFY_STATUS_OK);
+        if (handler) handler(available && state == 1ULL, available);
+        return;
+    }
+
+    uint32_t result = notify_register_dispatch(kBridgeXCarPlayDisplayStatus,
+        &_carPlayDisplayToken, dispatch_get_main_queue(), ^(int token) {
+            uint64_t state = 0;
+            BOOL available = (notify_get_state(token, &state) == NOTIFY_STATUS_OK);
+            void (^callback)(BOOL, BOOL) = self.carPlayDisplayChangedHandler;
+            if (callback) callback(available && state == 1ULL, available);
+        });
+
+    if (result != NOTIFY_STATUS_OK) {
+        self.carPlayDisplayToken = -1;
+        if (handler) handler(NO, NO);
+        return;
+    }
+
+    uint64_t state = 0;
+    BOOL available = (notify_get_state(self.carPlayDisplayToken, &state) == NOTIFY_STATUS_OK);
+    if (handler) handler(available && state == 1ULL, available);
+}
+
 @end
 
 @implementation BridgeXStatusClient

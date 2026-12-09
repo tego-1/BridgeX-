@@ -8,11 +8,11 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME := BridgeX
 
-BridgeX_FILES := Tweak.m BridgeXDiagnostics.m BridgeXIPC.m BridgeXSettingsIPC.m
+BridgeX_FILES := Tweak.m BridgeXCarPlay.m BridgeXDiagnostics.m BridgeXIPC.m BridgeXSettingsIPC.m
 
 BridgeX_CFLAGS := -fobjc-arc -Wall -Wextra
 
-BridgeX_FRAMEWORKS := Foundation
+BridgeX_FRAMEWORKS := Foundation UIKit
 
 BUNDLE_NAME := BridgeXPrefs
 

@@ -240,8 +240,8 @@ struct ContentView: View {
                         FeatureRow(
                             icon: "car",
                             title: "CarPlay Integration",
-                            subtitle: "Core functionality in development",
-                            status: "COMING SOON"
+                            subtitle: "Live display detection; app presentation in development",
+                            status: "DETECTION"
                         )
 
                         Divider()
@@ -249,8 +249,8 @@ struct ContentView: View {
                         FeatureRow(
                             icon: "app.badge",
                             title: "App Compatibility",
-                            subtitle: "Manage supported applications",
-                            status: "PLANNED"
+                            subtitle: "Safari is the first admission target",
+                            status: "NEXT UP"
                         )
 
                         Divider()

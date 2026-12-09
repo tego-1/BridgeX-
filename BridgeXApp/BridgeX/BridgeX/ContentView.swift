@@ -32,7 +32,7 @@ struct ContentView: View {
     private func checkConnection() {
         isChecking = true
 
-        BridgeXStatusClient.shared().checkStatusWithCompletion { connected in
+        BridgeXStatusClient.sharedClient().checkStatusWithCompletion { connected in
             DispatchQueue.main.async {
                 isConnected = connected
                 isChecking = false
@@ -150,6 +150,43 @@ struct ContentView: View {
                     .background(Color(.secondarySystemBackground))
                     .cornerRadius(16)
 
+                    // Live CarPlay display detection
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("CARPLAY DISPLAY")
+                            .font(.caption.weight(.bold))
+                            .foregroundColor(.secondary)
+
+                        HStack(spacing: 12) {
+                            Image(systemName: "car.side")
+                                .font(.system(size: 30))
+                                .foregroundColor(carPlayDisplayPresent ? .green : .secondary)
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(carPlayDisplayPresent ? "CarPlay display detected" :
+                                        (carPlayStatusAvailable ? "No CarPlay display detected" :
+                                            "CarPlay status unavailable"))
+                                    .font(.headline)
+
+                                Text(carPlayStatusAvailable
+                                     ? "BridgeX is monitoring display connection changes."
+                                     : "The tweak's CarPlay status channel has not responded.")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+
+                            Spacer()
+
+                            Circle()
+                                .fill(carPlayStatusAvailable
+                                      ? (carPlayDisplayPresent ? Color.green : Color.secondary)
+                                      : Color.orange)
+                                .frame(width: 10, height: 10)
+                        }
+                    }
+                    .padding()
+                    .background(Color(.secondarySystemBackground))
+                    .cornerRadius(16)
+
                     // Settings foundation
                     VStack(alignment: .leading, spacing: 12) {
                         Text("SETTINGS")
@@ -169,7 +206,7 @@ struct ContentView: View {
                         .onChange(of: verboseDiagnosticsEnabled) { enabled in
                             isSavingSettings = true
                             settingsMessage = "Sending to SpringBoard..."
-                            BridgeXStatusClient.shared().setVerboseDiagnosticsEnabled(enabled) { saved in
+                            BridgeXStatusClient.sharedClient().setVerboseDiagnosticsEnabled(enabled) { saved in
                                 DispatchQueue.main.async {
                                     isSavingSettings = false
                                     settingsMessage = saved
@@ -245,7 +282,7 @@ struct ContentView: View {
         }
         .onAppear {
             checkConnection()
-            BridgeXStatusClient.shared().observeVerboseDiagnosticsChangesWithHandler { enabled, available in
+            BridgeXStatusClient.sharedClient().observeVerboseDiagnosticsChangesWithHandler { enabled, available in
                 DispatchQueue.main.async {
                     if available {
                         verboseDiagnosticsEnabled = enabled
